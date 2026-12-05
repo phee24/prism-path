@@ -15,7 +15,7 @@
   ],
   "receivers": [
    {
-    "x": 3,
+    "x": 1,
     "y": 4,
     "colors": [
      "R"
@@ -24,9 +24,14 @@
   ],
   "mirrors": [
    {
-    "x": 3,
+    "x": 4,
     "y": 1,
-    "o": "/"
+    "o": "\\"
+   },
+   {
+    "x": 4,
+    "y": 4,
+    "o": "\\"
    }
   ],
   "filters": [],
@@ -34,7 +39,7 @@
   "blockers": [],
   "par": 1,
   "solution": [
-   0
+   1
   ]
  },
  {
@@ -42,7 +47,7 @@
   "h": 6,
   "chapter": 1,
   "name": "Two Turns",
-  "hint": "One beam, two mirrors. Rotate each mirror once to complete the path.",
+  "hint": "Trace the beam from the emitter. Where it stops, a mirror is wrong.",
   "emitters": [
    {
     "x": 0,
@@ -54,7 +59,7 @@
   "receivers": [
    {
     "x": 1,
-    "y": 4,
+    "y": 1,
     "colors": [
      "R"
     ]
@@ -64,12 +69,17 @@
    {
     "x": 4,
     "y": 0,
-    "o": "/"
+    "o": "\\"
    },
    {
     "x": 4,
     "y": 4,
     "o": "\\"
+   },
+   {
+    "x": 1,
+    "y": 4,
+    "o": "/"
    }
   ],
   "filters": [],
@@ -77,8 +87,8 @@
   "blockers": [],
   "par": 2,
   "solution": [
-   0,
-   1
+   1,
+   2
   ]
  },
  {
@@ -86,7 +96,7 @@
   "h": 7,
   "chapter": 1,
   "name": "Long Way Round",
-  "hint": "The beam must travel around the board. Follow the corners.",
+  "hint": "A longer path has more turns. Trace the beam from the emitter.",
   "emitters": [
    {
     "x": 0,
@@ -97,8 +107,8 @@
   ],
   "receivers": [
    {
-    "x": 0,
-    "y": 5,
+    "x": 2,
+    "y": 6,
     "colors": [
      "G"
     ]
@@ -108,12 +118,22 @@
    {
     "x": 5,
     "y": 2,
-    "o": "/"
+    "o": "\\"
    },
    {
     "x": 5,
     "y": 5,
     "o": "\\"
+   },
+   {
+    "x": 2,
+    "y": 5,
+    "o": "\\"
+   },
+   {
+    "x": 3,
+    "y": 0,
+    "o": "/"
    }
   ],
   "filters": [],
@@ -121,8 +141,8 @@
   "blockers": [],
   "par": 2,
   "solution": [
-   0,
-   1
+   1,
+   2
   ]
  },
  {
@@ -130,7 +150,7 @@
   "h": 7,
   "chapter": 1,
   "name": "Zigzag",
-  "hint": "Three mirrors, three turns. Only the scrambled ones need a click.",
+  "hint": "A zigzag path bends again and again. Follow each bend.",
   "emitters": [
    {
     "x": 0,
@@ -157,21 +177,25 @@
    {
     "x": 2,
     "y": 2,
-    "o": "\\"
+    "o": "/"
    },
    {
     "x": 5,
     "y": 2,
+    "o": "/"
+   },
+   {
+    "x": 4,
+    "y": 4,
     "o": "/"
    }
   ],
   "filters": [],
   "splitters": [],
   "blockers": [],
-  "par": 3,
+  "par": 2,
   "solution": [
    0,
-   1,
    2
   ]
  },
@@ -180,7 +204,7 @@
   "h": 8,
   "chapter": 1,
   "name": "Twin Beams",
-  "hint": "Two emitters, two receivers. Each beam has its own path.",
+  "hint": "Each beam has its own path. Trace them one at a time.",
   "emitters": [
    {
     "x": 0,
@@ -197,15 +221,15 @@
   ],
   "receivers": [
    {
-    "x": 6,
-    "y": 6,
+    "x": 2,
+    "y": 3,
     "colors": [
      "R"
     ]
    },
    {
-    "x": 5,
-    "y": 3,
+    "x": 3,
+    "y": 4,
     "colors": [
      "G"
     ]
@@ -213,18 +237,23 @@
   ],
   "mirrors": [
    {
-    "x": 6,
+    "x": 5,
     "y": 1,
-    "o": "/"
+    "o": "\\"
+   },
+   {
+    "x": 5,
+    "y": 3,
+    "o": "\\"
    },
    {
     "x": 3,
     "y": 6,
-    "o": "/"
+    "o": "\\"
    },
    {
-    "x": 3,
-    "y": 3,
+    "x": 1,
+    "y": 5,
     "o": "\\"
    }
   ],
@@ -233,7 +262,7 @@
   "blockers": [],
   "par": 2,
   "solution": [
-   0,
+   1,
    2
   ]
  },
@@ -242,7 +271,7 @@
   "h": 8,
   "chapter": 1,
   "name": "The Maze",
-  "hint": "Four mirrors snake across the board. Trace the path in your head first.",
+  "hint": "A long path snakes across the board. Trace it in your head first.",
   "emitters": [
    {
     "x": 0,
@@ -254,7 +283,7 @@
   "receivers": [
    {
     "x": 2,
-    "y": 2,
+    "y": 4,
     "colors": [
      "B"
     ]
@@ -269,10 +298,15 @@
    {
     "x": 6,
     "y": 6,
-    "o": "\\"
+    "o": "/"
    },
    {
     "x": 6,
+    "y": 2,
+    "o": "/"
+   },
+   {
+    "x": 2,
     "y": 2,
     "o": "/"
    }
@@ -280,10 +314,9 @@
   "filters": [],
   "splitters": [],
   "blockers": [],
-  "par": 3,
+  "par": 2,
   "solution": [
    0,
-   1,
    2
   ]
  },
@@ -303,7 +336,7 @@
   ],
   "receivers": [
    {
-    "x": 4,
+    "x": 1,
     "y": 5,
     "colors": [
      "G"
@@ -314,6 +347,21 @@
    {
     "x": 4,
     "y": 2,
+    "o": "/"
+   },
+   {
+    "x": 4,
+    "y": 4,
+    "o": "/"
+   },
+   {
+    "x": 1,
+    "y": 4,
+    "o": "\\"
+   },
+   {
+    "x": 3,
+    "y": 0,
     "o": "/"
    }
   ],
@@ -326,9 +374,10 @@
   ],
   "splitters": [],
   "blockers": [],
-  "par": 1,
+  "par": 2,
   "solution": [
-   0
+   0,
+   2
   ]
  },
  {
@@ -347,8 +396,8 @@
   ],
   "receivers": [
    {
-    "x": 1,
-    "y": 5,
+    "x": 4,
+    "y": 3,
     "colors": [
      "B"
     ]
@@ -364,6 +413,21 @@
     "x": 5,
     "y": 5,
     "o": "\\"
+   },
+   {
+    "x": 1,
+    "y": 5,
+    "o": "\\"
+   },
+   {
+    "x": 1,
+    "y": 3,
+    "o": "\\"
+   },
+   {
+    "x": 6,
+    "y": 3,
+    "o": "\\"
    }
   ],
   "filters": [
@@ -375,10 +439,11 @@
   ],
   "splitters": [],
   "blockers": [],
-  "par": 2,
+  "par": 3,
   "solution": [
    0,
-   1
+   1,
+   3
   ]
  },
  {
@@ -386,7 +451,7 @@
   "h": 7,
   "chapter": 2,
   "name": "Mixing Yellow",
-  "hint": "Red plus green makes yellow. Two beams must reach the same receiver.",
+  "hint": "Red plus green makes yellow. Both beams must reach the same receiver.",
   "emitters": [
    {
     "x": 0,
@@ -395,7 +460,7 @@
     "color": "R"
    },
    {
-    "x": 5,
+    "x": 6,
     "y": 0,
     "dir": "S",
     "color": "G"
@@ -421,15 +486,31 @@
     "x": 2,
     "y": 3,
     "o": "/"
+   },
+   {
+    "x": 6,
+    "y": 5,
+    "o": "/"
+   },
+   {
+    "x": 5,
+    "y": 5,
+    "o": "/"
+   },
+   {
+    "x": 0,
+    "y": 4,
+    "o": "/"
    }
   ],
   "filters": [],
   "splitters": [],
   "blockers": [],
-  "par": 2,
+  "par": 3,
   "solution": [
    0,
-   1
+   1,
+   3
   ]
  },
  {
@@ -446,7 +527,7 @@
     "color": "R"
    },
    {
-    "x": 6,
+    "x": 7,
     "y": 0,
     "dir": "S",
     "color": "B"
@@ -464,23 +545,44 @@
   ],
   "mirrors": [
    {
-    "x": 3,
+    "x": 2,
     "y": 2,
+    "o": "\\"
+   },
+   {
+    "x": 2,
+    "y": 4,
     "o": "/"
    },
    {
-    "x": 3,
+    "x": 4,
+    "y": 4,
+    "o": "/"
+   },
+   {
+    "x": 4,
     "y": 5,
+    "o": "\\"
+   },
+   {
+    "x": 7,
+    "y": 5,
+    "o": "\\"
+   },
+   {
+    "x": 1,
+    "y": 6,
     "o": "/"
    }
   ],
   "filters": [],
   "splitters": [],
   "blockers": [],
-  "par": 2,
+  "par": 3,
   "solution": [
-   0,
-   1
+   1,
+   2,
+   4
   ]
  },
  {
@@ -488,7 +590,7 @@
   "h": 8,
   "chapter": 2,
   "name": "Cyan Crossing",
-  "hint": "Green plus blue makes cyan. One beam turns twice, the other goes straight.",
+  "hint": "Green plus blue makes cyan. Trace the green beam through its bends.",
   "emitters": [
    {
     "x": 0,
@@ -497,16 +599,16 @@
     "color": "G"
    },
    {
-    "x": 6,
-    "y": 0,
-    "dir": "S",
+    "x": 5,
+    "y": 7,
+    "dir": "N",
     "color": "B"
    }
   ],
   "receivers": [
    {
-    "x": 6,
-    "y": 3,
+    "x": 5,
+    "y": 4,
     "colors": [
      "G",
      "B"
@@ -515,23 +617,44 @@
   ],
   "mirrors": [
    {
-    "x": 2,
+    "x": 3,
     "y": 6,
     "o": "\\"
    },
    {
-    "x": 2,
-    "y": 3,
+    "x": 3,
+    "y": 5,
+    "o": "/"
+   },
+   {
+    "x": 1,
+    "y": 5,
+    "o": "\\"
+   },
+   {
+    "x": 1,
+    "y": 4,
+    "o": "\\"
+   },
+   {
+    "x": 6,
+    "y": 6,
+    "o": "/"
+   },
+   {
+    "x": 7,
+    "y": 1,
     "o": "\\"
    }
   ],
   "filters": [],
   "splitters": [],
   "blockers": [],
-  "par": 2,
+  "par": 3,
   "solution": [
    0,
-   1
+   1,
+   3
   ]
  },
  {
@@ -539,7 +662,7 @@
   "h": 8,
   "chapter": 2,
   "name": "White Light",
-  "hint": "All three colors make white. Three beams, one receiver.",
+  "hint": "All colors together make white. Every beam must arrive.",
   "emitters": [
    {
     "x": 0,
@@ -573,23 +696,49 @@
   ],
   "mirrors": [
    {
-    "x": 2,
+    "x": 3,
     "y": 2,
     "o": "/"
    },
    {
-    "x": 2,
+    "x": 3,
+    "y": 3,
+    "o": "/"
+   },
+   {
+    "x": 1,
+    "y": 3,
+    "o": "\\"
+   },
+   {
+    "x": 1,
     "y": 4,
+    "o": "/"
+   },
+   {
+    "x": 5,
+    "y": 1,
+    "o": "/"
+   },
+   {
+    "x": 4,
+    "y": 6,
+    "o": "\\"
+   },
+   {
+    "x": 0,
+    "y": 5,
     "o": "/"
    }
   ],
   "filters": [],
   "splitters": [],
   "blockers": [],
-  "par": 2,
+  "par": 3,
   "solution": [
    0,
-   1
+   2,
+   3
   ]
  },
  {
@@ -597,7 +746,7 @@
   "h": 7,
   "chapter": 3,
   "name": "Split Decision",
-  "hint": "A splitter divides one beam into two. Feed both receivers from one emitter.",
+  "hint": "A splitter divides one beam. Feed every receiver from the same emitter.",
   "emitters": [
    {
     "x": 0,
@@ -609,14 +758,14 @@
   "receivers": [
    {
     "x": 5,
-    "y": 1,
+    "y": 0,
     "colors": [
      "R"
     ]
    },
    {
     "x": 5,
-    "y": 5,
+    "y": 4,
     "colors": [
      "R"
     ]
@@ -629,9 +778,29 @@
     "o": "\\"
    },
    {
+    "x": 5,
+    "y": 1,
+    "o": "\\"
+   },
+   {
     "x": 3,
     "y": 5,
+    "o": "\\"
+   },
+   {
+    "x": 5,
+    "y": 5,
+    "o": "\\"
+   },
+   {
+    "x": 1,
+    "y": 1,
     "o": "/"
+   },
+   {
+    "x": 6,
+    "y": 3,
+    "o": "\\"
    }
   ],
   "filters": [],
@@ -642,10 +811,11 @@
    }
   ],
   "blockers": [],
-  "par": 2,
+  "par": 3,
   "solution": [
    0,
-   1
+   1,
+   3
   ]
  },
  {
@@ -653,7 +823,7 @@
   "h": 8,
   "chapter": 3,
   "name": "Around the Wall",
-  "hint": "A blocker stops the beam cold. Go around it, not through it.",
+  "hint": "A blocker stops the beam cold. The open lane winds around them.",
   "emitters": [
    {
     "x": 0,
@@ -664,8 +834,8 @@
   ],
   "receivers": [
    {
-    "x": 1,
-    "y": 6,
+    "x": 4,
+    "y": 5,
     "colors": [
      "G"
     ]
@@ -680,6 +850,31 @@
    {
     "x": 6,
     "y": 6,
+    "o": "/"
+   },
+   {
+    "x": 2,
+    "y": 6,
+    "o": "\\"
+   },
+   {
+    "x": 2,
+    "y": 3,
+    "o": "\\"
+   },
+   {
+    "x": 4,
+    "y": 3,
+    "o": "/"
+   },
+   {
+    "x": 3,
+    "y": 0,
+    "o": "/"
+   },
+   {
+    "x": 7,
+    "y": 4,
     "o": "\\"
    }
   ],
@@ -687,18 +882,23 @@
   "splitters": [],
   "blockers": [
    {
-    "x": 3,
+    "x": 1,
     "y": 3
    },
    {
     "x": 5,
+    "y": 5
+   },
+   {
+    "x": 0,
     "y": 4
    }
   ],
-  "par": 2,
+  "par": 3,
   "solution": [
    0,
-   1
+   3,
+   4
   ]
  },
  {
@@ -718,14 +918,14 @@
   "receivers": [
    {
     "x": 7,
-    "y": 1,
+    "y": 3,
     "colors": [
      "B"
     ]
    },
    {
-    "x": 1,
-    "y": 1,
+    "x": 0,
+    "y": 5,
     "colors": [
      "B"
     ]
@@ -733,14 +933,44 @@
   ],
   "mirrors": [
    {
-    "x": 7,
+    "x": 6,
     "y": 4,
     "o": "\\"
    },
    {
-    "x": 1,
-    "y": 4,
+    "x": 6,
+    "y": 2,
+    "o": "\\"
+   },
+   {
+    "x": 7,
+    "y": 2,
     "o": "/"
+   },
+   {
+    "x": 2,
+    "y": 4,
+    "o": "\\"
+   },
+   {
+    "x": 2,
+    "y": 6,
+    "o": "/"
+   },
+   {
+    "x": 0,
+    "y": 6,
+    "o": "/"
+   },
+   {
+    "x": 0,
+    "y": 1,
+    "o": "/"
+   },
+   {
+    "x": 7,
+    "y": 7,
+    "o": "\\"
    }
   ],
   "filters": [],
@@ -752,18 +982,21 @@
   ],
   "blockers": [
    {
-    "x": 2,
+    "x": 3,
     "y": 2
    },
    {
-    "x": 6,
+    "x": 5,
     "y": 6
    }
   ],
-  "par": 2,
+  "par": 5,
   "solution": [
    0,
-   1
+   1,
+   2,
+   3,
+   5
   ]
  },
  {
@@ -771,7 +1004,7 @@
   "h": 9,
   "chapter": 3,
   "name": "Three Way Split",
-  "hint": "One splitter, three receivers. Chain a second splitter on the north branch.",
+  "hint": "A splitter can feed another splitter. Follow the branches.",
   "emitters": [
    {
     "x": 0,
@@ -796,8 +1029,8 @@
     ]
    },
    {
-    "x": 6,
-    "y": 7,
+    "x": 5,
+    "y": 5,
     "colors": [
      "R"
     ]
@@ -806,6 +1039,16 @@
   "mirrors": [
    {
     "x": 3,
+    "y": 2,
+    "o": "/"
+   },
+   {
+    "x": 5,
+    "y": 2,
+    "o": "\\"
+   },
+   {
+    "x": 5,
     "y": 1,
     "o": "\\"
    },
@@ -813,6 +1056,31 @@
     "x": 3,
     "y": 7,
     "o": "/"
+   },
+   {
+    "x": 5,
+    "y": 7,
+    "o": "\\"
+   },
+   {
+    "x": 0,
+    "y": 0,
+    "o": "/"
+   },
+   {
+    "x": 8,
+    "y": 8,
+    "o": "\\"
+   },
+   {
+    "x": 1,
+    "y": 7,
+    "o": "/"
+   },
+   {
+    "x": 8,
+    "y": 0,
+    "o": "\\"
    }
   ],
   "filters": [],
@@ -828,14 +1096,24 @@
   ],
   "blockers": [
    {
-    "x": 5,
-    "y": 5
+    "x": 4,
+    "y": 4
+   },
+   {
+    "x": 7,
+    "y": 3
+   },
+   {
+    "x": 2,
+    "y": 6
    }
   ],
-  "par": 2,
+  "par": 4,
   "solution": [
-   0,
-   1
+   1,
+   2,
+   3,
+   4
   ]
  },
  {
@@ -843,7 +1121,7 @@
   "h": 9,
   "chapter": 3,
   "name": "Wall Maze",
-  "hint": "Blockers fence the beam in. The only open lane is the right one.",
+  "hint": "Blockers fence the beam in. Find the lane that stays open.",
   "emitters": [
    {
     "x": 0,
@@ -854,8 +1132,8 @@
   ],
   "receivers": [
    {
-    "x": 2,
-    "y": 7,
+    "x": 4,
+    "y": 6,
     "colors": [
      "G"
     ]
@@ -870,6 +1148,41 @@
    {
     "x": 7,
     "y": 7,
+    "o": "/"
+   },
+   {
+    "x": 2,
+    "y": 7,
+    "o": "/"
+   },
+   {
+    "x": 2,
+    "y": 5,
+    "o": "\\"
+   },
+   {
+    "x": 4,
+    "y": 5,
+    "o": "/"
+   },
+   {
+    "x": 0,
+    "y": 5,
+    "o": "/"
+   },
+   {
+    "x": 1,
+    "y": 3,
+    "o": "\\"
+   },
+   {
+    "x": 8,
+    "y": 3,
+    "o": "/"
+   },
+   {
+    "x": 6,
+    "y": 8,
     "o": "\\"
    }
   ],
@@ -885,14 +1198,16 @@
     "y": 4
    },
    {
-    "x": 2,
-    "y": 5
+    "x": 6,
+    "y": 4
    }
   ],
-  "par": 2,
+  "par": 4,
   "solution": [
    0,
-   1
+   2,
+   3,
+   4
   ]
  },
  {
@@ -900,7 +1215,7 @@
   "h": 9,
   "chapter": 3,
   "name": "Split the Rainbow",
-  "hint": "Split a beam, filter one half, and feed two different colors.",
+  "hint": "Split a beam, filter one half, and feed different colors.",
   "emitters": [
    {
     "x": 0,
@@ -911,15 +1226,15 @@
   ],
   "receivers": [
    {
-    "x": 7,
+    "x": 8,
     "y": 1,
     "colors": [
      "G"
     ]
    },
    {
-    "x": 7,
-    "y": 7,
+    "x": 8,
+    "y": 6,
     "colors": [
      "R"
     ]
@@ -928,6 +1243,16 @@
   "mirrors": [
    {
     "x": 4,
+    "y": 2,
+    "o": "\\"
+   },
+   {
+    "x": 6,
+    "y": 2,
+    "o": "/"
+   },
+   {
+    "x": 6,
     "y": 1,
     "o": "\\"
    },
@@ -935,11 +1260,41 @@
     "x": 4,
     "y": 7,
     "o": "/"
+   },
+   {
+    "x": 6,
+    "y": 7,
+    "o": "\\"
+   },
+   {
+    "x": 6,
+    "y": 6,
+    "o": "\\"
+   },
+   {
+    "x": 0,
+    "y": 0,
+    "o": "/"
+   },
+   {
+    "x": 8,
+    "y": 8,
+    "o": "\\"
+   },
+   {
+    "x": 2,
+    "y": 6,
+    "o": "/"
+   },
+   {
+    "x": 7,
+    "y": 4,
+    "o": "\\"
    }
   ],
   "filters": [
    {
-    "x": 6,
+    "x": 7,
     "y": 1,
     "color": "G"
    }
@@ -950,11 +1305,23 @@
     "y": 4
    }
   ],
-  "blockers": [],
-  "par": 2,
+  "blockers": [
+   {
+    "x": 2,
+    "y": 2
+   },
+   {
+    "x": 5,
+    "y": 4
+   }
+  ],
+  "par": 5,
   "solution": [
    0,
-   1
+   2,
+   3,
+   4,
+   5
   ]
  },
  {
@@ -962,7 +1329,7 @@
   "h": 8,
   "chapter": 4,
   "name": "Full Spectrum",
-  "hint": "Filter, split, and bend. Two colors from one red beam.",
+  "hint": "Filter, split, and bend. Every color comes from a single red beam.",
   "emitters": [
    {
     "x": 0,
@@ -973,15 +1340,15 @@
   ],
   "receivers": [
    {
-    "x": 6,
-    "y": 0,
+    "x": 5,
+    "y": 1,
     "colors": [
      "R"
     ]
    },
    {
     "x": 7,
-    "y": 5,
+    "y": 4,
     "colors": [
      "B"
     ]
@@ -994,15 +1361,45 @@
     "o": "\\"
    },
    {
+    "x": 5,
+    "y": 0,
+    "o": "\\"
+   },
+   {
     "x": 3,
     "y": 5,
+    "o": "/"
+   },
+   {
+    "x": 5,
+    "y": 5,
+    "o": "\\"
+   },
+   {
+    "x": 5,
+    "y": 4,
+    "o": "\\"
+   },
+   {
+    "x": 0,
+    "y": 6,
+    "o": "/"
+   },
+   {
+    "x": 7,
+    "y": 0,
+    "o": "\\"
+   },
+   {
+    "x": 2,
+    "y": 7,
     "o": "/"
    }
   ],
   "filters": [
    {
-    "x": 5,
-    "y": 5,
+    "x": 6,
+    "y": 4,
     "color": "B"
    }
   ],
@@ -1012,11 +1409,22 @@
     "y": 2
    }
   ],
-  "blockers": [],
-  "par": 2,
+  "blockers": [
+   {
+    "x": 1,
+    "y": 4
+   },
+   {
+    "x": 6,
+    "y": 2
+   }
+  ],
+  "par": 4,
   "solution": [
    0,
-   1
+   2,
+   3,
+   4
   ]
  },
  {
@@ -1024,7 +1432,7 @@
   "h": 9,
   "chapter": 4,
   "name": "Triple Mix",
-  "hint": "Mix red and green, filter the third beam blue, and light them all.",
+  "hint": "Mix red and green, filter the other beam blue, and light them all.",
   "emitters": [
    {
     "x": 0,
@@ -1033,7 +1441,7 @@
     "color": "R"
    },
    {
-    "x": 6,
+    "x": 8,
     "y": 0,
     "dir": "S",
     "color": "G"
@@ -1070,29 +1478,66 @@
    },
    {
     "x": 3,
+    "y": 3,
+    "o": "/"
+   },
+   {
+    "x": 1,
+    "y": 3,
+    "o": "\\"
+   },
+   {
+    "x": 1,
     "y": 4,
     "o": "/"
    },
    {
-    "x": 4,
-    "y": 7,
+    "x": 8,
+    "y": 4,
     "o": "\\"
+   },
+   {
+    "x": 2,
+    "y": 7,
+    "o": "/"
+   },
+   {
+    "x": 2,
+    "y": 5,
+    "o": "\\"
+   },
+   {
+    "x": 7,
+    "y": 2,
+    "o": "/"
+   },
+   {
+    "x": 0,
+    "y": 3,
+    "o": "\\"
+   },
+   {
+    "x": 6,
+    "y": 7,
+    "o": "/"
    }
   ],
   "filters": [
    {
-    "x": 4,
-    "y": 6,
+    "x": 3,
+    "y": 5,
     "color": "B"
    }
   ],
   "splitters": [],
   "blockers": [],
-  "par": 3,
+  "par": 5,
   "solution": [
    0,
-   1,
-   2
+   2,
+   3,
+   4,
+   6
   ]
  },
  {
@@ -1100,7 +1545,7 @@
   "h": 9,
   "chapter": 4,
   "name": "Grand Split",
-  "hint": "One beam, two receivers, a filter, and a wall in the way.",
+  "hint": "A beam, a filter, and a wall in the way. Split it and bend both halves.",
   "emitters": [
    {
     "x": 0,
@@ -1111,15 +1556,15 @@
   ],
   "receivers": [
    {
-    "x": 6,
+    "x": 7,
     "y": 1,
     "colors": [
      "B"
     ]
    },
    {
-    "x": 6,
-    "y": 7,
+    "x": 7,
+    "y": 6,
     "colors": [
      "G"
     ]
@@ -1128,6 +1573,16 @@
   "mirrors": [
    {
     "x": 3,
+    "y": 2,
+    "o": "/"
+   },
+   {
+    "x": 5,
+    "y": 2,
+    "o": "\\"
+   },
+   {
+    "x": 5,
     "y": 1,
     "o": "\\"
    },
@@ -1135,11 +1590,46 @@
     "x": 3,
     "y": 7,
     "o": "/"
+   },
+   {
+    "x": 6,
+    "y": 7,
+    "o": "\\"
+   },
+   {
+    "x": 6,
+    "y": 5,
+    "o": "\\"
+   },
+   {
+    "x": 7,
+    "y": 5,
+    "o": "/"
+   },
+   {
+    "x": 0,
+    "y": 0,
+    "o": "/"
+   },
+   {
+    "x": 8,
+    "y": 8,
+    "o": "\\"
+   },
+   {
+    "x": 1,
+    "y": 6,
+    "o": "/"
+   },
+   {
+    "x": 7,
+    "y": 3,
+    "o": "\\"
    }
   ],
   "filters": [
    {
-    "x": 5,
+    "x": 6,
     "y": 1,
     "color": "B"
    }
@@ -1153,17 +1643,25 @@
   "blockers": [
    {
     "x": 5,
-    "y": 2
+    "y": 3
    },
    {
     "x": 5,
+    "y": 5
+   },
+   {
+    "x": 2,
     "y": 6
    }
   ],
-  "par": 2,
+  "par": 6,
   "solution": [
-   0,
-   1
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
   ]
  },
  {
@@ -1171,7 +1669,7 @@
   "h": 9,
   "chapter": 4,
   "name": "Prism Cross",
-  "hint": "Two emitters cross the board. Each receiver wants a mixed color.",
+  "hint": "Beams cross the board. Each receiver wants its own color.",
   "emitters": [
    {
     "x": 0,
@@ -1181,7 +1679,7 @@
    },
    {
     "x": 8,
-    "y": 0,
+    "y": 2,
     "dir": "S",
     "color": "B"
    },
@@ -1194,7 +1692,7 @@
   ],
   "receivers": [
    {
-    "x": 8,
+    "x": 7,
     "y": 5,
     "colors": [
      "R",
@@ -1217,23 +1715,71 @@
    },
    {
     "x": 4,
-    "y": 5,
+    "y": 4,
     "o": "/"
    },
    {
     "x": 2,
-    "y": 8,
+    "y": 4,
     "o": "\\"
+   },
+   {
+    "x": 2,
+    "y": 5,
+    "o": "/"
+   },
+   {
+    "x": 8,
+    "y": 5,
+    "o": "\\"
+   },
+   {
+    "x": 3,
+    "y": 8,
+    "o": "/"
+   },
+   {
+    "x": 3,
+    "y": 7,
+    "o": "/"
+   },
+   {
+    "x": 1,
+    "y": 7,
+    "o": "\\"
+   },
+   {
+    "x": 1,
+    "y": 6,
+    "o": "\\"
+   },
+   {
+    "x": 0,
+    "y": 5,
+    "o": "/"
+   },
+   {
+    "x": 5,
+    "y": 0,
+    "o": "\\"
+   },
+   {
+    "x": 6,
+    "y": 7,
+    "o": "/"
    }
   ],
   "filters": [],
   "splitters": [],
   "blockers": [],
-  "par": 3,
+  "par": 6,
   "solution": [
    0,
-   1,
-   2
+   2,
+   3,
+   4,
+   6,
+   8
   ]
  },
  {
@@ -1252,14 +1798,14 @@
   ],
   "receivers": [
    {
-    "x": 6,
+    "x": 7,
     "y": 0,
     "colors": [
      "G"
     ]
    },
    {
-    "x": 6,
+    "x": 7,
     "y": 6,
     "colors": [
      "R"
@@ -1269,18 +1815,73 @@
   "mirrors": [
    {
     "x": 3,
-    "y": 0,
+    "y": 2,
     "o": "\\"
+   },
+   {
+    "x": 4,
+    "y": 2,
+    "o": "\\"
+   },
+   {
+    "x": 4,
+    "y": 1,
+    "o": "\\"
+   },
+   {
+    "x": 5,
+    "y": 1,
+    "o": "\\"
+   },
+   {
+    "x": 5,
+    "y": 0,
+    "o": "/"
    },
    {
     "x": 3,
     "y": 6,
+    "o": "\\"
+   },
+   {
+    "x": 5,
+    "y": 6,
+    "o": "\\"
+   },
+   {
+    "x": 5,
+    "y": 4,
+    "o": "\\"
+   },
+   {
+    "x": 7,
+    "y": 4,
     "o": "/"
+   },
+   {
+    "x": 0,
+    "y": 0,
+    "o": "/"
+   },
+   {
+    "x": 8,
+    "y": 8,
+    "o": "\\"
+   },
+   {
+    "x": 0,
+    "y": 7,
+    "o": "/"
+   },
+   {
+    "x": 8,
+    "y": 2,
+    "o": "\\"
    }
   ],
   "filters": [
    {
-    "x": 5,
+    "x": 6,
     "y": 0,
     "color": "G"
    }
@@ -1294,13 +1895,26 @@
   "blockers": [
    {
     "x": 5,
-    "y": 4
+    "y": 3
+   },
+   {
+    "x": 2,
+    "y": 5
+   },
+   {
+    "x": 6,
+    "y": 3
    }
   ],
-  "par": 2,
+  "par": 7,
   "solution": [
    0,
-   1
+   1,
+   2,
+   3,
+   6,
+   7,
+   8
   ]
  },
  {
@@ -1308,7 +1922,7 @@
   "h": 9,
   "chapter": 4,
   "name": "Final Prism",
-  "hint": "The last puzzle. Three beams, one white receiver, and a split red beam.",
+  "hint": "The last puzzle. Every beam must reach the white receiver.",
   "emitters": [
    {
     "x": 0,
@@ -1342,29 +1956,74 @@
   ],
   "mirrors": [
    {
-    "x": 2,
+    "x": 3,
     "y": 1,
     "o": "/"
    },
    {
-    "x": 2,
+    "x": 3,
+    "y": 3,
+    "o": "\\"
+   },
+   {
+    "x": 1,
+    "y": 3,
+    "o": "/"
+   },
+   {
+    "x": 1,
     "y": 4,
     "o": "/"
    },
    {
-    "x": 5,
+    "x": 4,
     "y": 7,
     "o": "\\"
    },
    {
+    "x": 4,
+    "y": 6,
+    "o": "\\"
+   },
+   {
     "x": 5,
+    "y": 6,
+    "o": "\\"
+   },
+   {
+    "x": 5,
+    "y": 5,
+    "o": "\\"
+   },
+   {
+    "x": 7,
     "y": 5,
     "o": "/"
    },
    {
     "x": 7,
-    "y": 5,
+    "y": 2,
+    "o": "/"
+   },
+   {
+    "x": 6,
+    "y": 2,
+    "o": "/"
+   },
+   {
+    "x": 6,
+    "y": 3,
     "o": "\\"
+   },
+   {
+    "x": 7,
+    "y": 3,
+    "o": "/"
+   },
+   {
+    "x": 0,
+    "y": 5,
+    "o": "/"
    }
   ],
   "filters": [],
@@ -1379,12 +2038,16 @@
     "y": 1
    }
   ],
-  "par": 4,
+  "par": 8,
   "solution": [
    0,
    1,
-   2,
-   4
+   3,
+   4,
+   5,
+   6,
+   7,
+   12
   ]
  }
 ]

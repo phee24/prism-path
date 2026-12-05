@@ -2,7 +2,9 @@
 /* Prism Path test harness: loads the real index.html JS with DOM stubs and
    plays every level from its recorded solution. No browser needed.
    Checks: (a) recorded solution wins every level, (b) no level starts solved,
-   (c) undo and reset work, (d) a wrong extra rotation breaks the win. */
+   (c) undo and reset work, (d) a wrong extra rotation breaks the win,
+   (e) end to end play, (f) progress saving, (g) brute force: rotating
+   EVERY mirror once must not win any level. */
 const fs = require("fs");
 const html = fs.readFileSync(__dirname + "/index.html", "utf8");
 const js = html.match(/<script>([\s\S]*)<\/script>/)[1];
@@ -66,11 +68,11 @@ for (let i = 0; i < 24; i++) {
 
 // (c) undo and reset on level 1, including undo after a win
 startLevel(0);
-rotateMirror(0);
-check(trace.won, "level 1 should win after rotating mirror 0");
+LEVELS[0].solution.forEach(idx => rotateMirror(idx));
+check(trace.won, "level 1 should win after its recorded solution");
 undo();
 check(!trace.won && rotations === 0 && !won, "undo after win did not restore level 1 start state");
-rotateMirror(0);
+LEVELS[0].solution.forEach(idx => rotateMirror(idx));
 resetLevel();
 check(!trace.won && rotations === 0, "reset did not restore level 1 start state");
 
@@ -91,6 +93,21 @@ check(!trace.won && rotations === 2, "level 4 should be unsolved after rotating 
 // (f) progress saved: level 1 completed with 3 stars, level 2 unlocked
 check(progress.stars[0] === 3, "progress stars for level 1 not saved");
 check(progress.unlocked >= 2, "level 2 not unlocked after finishing level 1");
+
+// (g) brute force: rotating EVERY mirror once must not win any level.
+// At least one on-path mirror stays unscrambled in every level, so the
+// "click everything" strategy always breaks the path somewhere.
+let bruteWins = 0;
+for (let i = 0; i < 24; i++) {
+  startLevel(i);
+  LEVELS[i].mirrors.forEach((m, idx) => rotateMirror(idx));
+  if (trace.won) {
+    bruteWins++;
+    console.log("BRUTE FORCE WINS level " + (i + 1) + " (" + LEVELS[i].name + ")");
+  }
+}
+check(bruteWins === 0, "brute force (rotate every mirror once) wins " + bruteWins + " levels");
+if (bruteWins === 0) console.log("BRUTE FORCE CHECK PASSED: rotating every mirror once wins 0 of 24 levels");
 
 console.log(failures === 0 ? "ALL TESTS PASSED" : failures + " FAILURES");
 process.exit(failures === 0 ? 0 : 1);
