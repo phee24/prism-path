@@ -1,0 +1,2348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prism Path</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #070a14; }
+  #game { display: block; width: 100vw; height: 100vh; cursor: default; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script>
+"use strict";
+/* Prism Path: a laser and mirror puzzle game.
+   Vanilla JS and Canvas 2D only. No external resources, no network requests,
+   no login, no tracking. All art is drawn on canvas, all sound is synthesized
+   with WebAudio. Progress is stored only in localStorage on this device. */
+
+var LEVELS = [
+ {
+  "w": 6,
+  "h": 6,
+  "chapter": 1,
+  "name": "First Light",
+  "hint": "Click a mirror to rotate it. Guide the beam to the receiver.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 1,
+    "dir": "E",
+    "color": "R"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 3,
+    "y": 4,
+    "colors": [
+     "R"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 3,
+    "y": 1,
+    "o": "/"
+   }
+  ],
+  "filters": [],
+  "splitters": [],
+  "blockers": [],
+  "par": 1,
+  "solution": [
+   0
+  ]
+ },
+ {
+  "w": 6,
+  "h": 6,
+  "chapter": 1,
+  "name": "Two Turns",
+  "hint": "One beam, two mirrors. Rotate each mirror once to complete the path.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 0,
+    "dir": "E",
+    "color": "R"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 1,
+    "y": 4,
+    "colors": [
+     "R"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 4,
+    "y": 0,
+    "o": "/"
+   },
+   {
+    "x": 4,
+    "y": 4,
+    "o": "\\"
+   }
+  ],
+  "filters": [],
+  "splitters": [],
+  "blockers": [],
+  "par": 2,
+  "solution": [
+   0,
+   1
+  ]
+ },
+ {
+  "w": 7,
+  "h": 7,
+  "chapter": 1,
+  "name": "Long Way Round",
+  "hint": "The beam must travel around the board. Follow the corners.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 2,
+    "dir": "E",
+    "color": "G"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 0,
+    "y": 5,
+    "colors": [
+     "G"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 5,
+    "y": 2,
+    "o": "/"
+   },
+   {
+    "x": 5,
+    "y": 5,
+    "o": "\\"
+   }
+  ],
+  "filters": [],
+  "splitters": [],
+  "blockers": [],
+  "par": 2,
+  "solution": [
+   0,
+   1
+  ]
+ },
+ {
+  "w": 7,
+  "h": 7,
+  "chapter": 1,
+  "name": "Zigzag",
+  "hint": "Three mirrors, three turns. Only the scrambled ones need a click.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 5,
+    "dir": "E",
+    "color": "B"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 5,
+    "y": 5,
+    "colors": [
+     "B"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 2,
+    "y": 5,
+    "o": "\\"
+   },
+   {
+    "x": 2,
+    "y": 2,
+    "o": "\\"
+   },
+   {
+    "x": 5,
+    "y": 2,
+    "o": "/"
+   }
+  ],
+  "filters": [],
+  "splitters": [],
+  "blockers": [],
+  "par": 3,
+  "solution": [
+   0,
+   1,
+   2
+  ]
+ },
+ {
+  "w": 8,
+  "h": 8,
+  "chapter": 1,
+  "name": "Twin Beams",
+  "hint": "Two emitters, two receivers. Each beam has its own path.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 1,
+    "dir": "E",
+    "color": "R"
+   },
+   {
+    "x": 0,
+    "y": 6,
+    "dir": "E",
+    "color": "G"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 6,
+    "y": 6,
+    "colors": [
+     "R"
+    ]
+   },
+   {
+    "x": 5,
+    "y": 3,
+    "colors": [
+     "G"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 6,
+    "y": 1,
+    "o": "/"
+   },
+   {
+    "x": 3,
+    "y": 6,
+    "o": "/"
+   },
+   {
+    "x": 3,
+    "y": 3,
+    "o": "\\"
+   }
+  ],
+  "filters": [],
+  "splitters": [],
+  "blockers": [],
+  "par": 2,
+  "solution": [
+   0,
+   2
+  ]
+ },
+ {
+  "w": 8,
+  "h": 8,
+  "chapter": 1,
+  "name": "The Maze",
+  "hint": "Four mirrors snake across the board. Trace the path in your head first.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 0,
+    "dir": "S",
+    "color": "B"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 2,
+    "y": 2,
+    "colors": [
+     "B"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 0,
+    "y": 6,
+    "o": "/"
+   },
+   {
+    "x": 6,
+    "y": 6,
+    "o": "\\"
+   },
+   {
+    "x": 6,
+    "y": 2,
+    "o": "/"
+   }
+  ],
+  "filters": [],
+  "splitters": [],
+  "blockers": [],
+  "par": 3,
+  "solution": [
+   0,
+   1,
+   2
+  ]
+ },
+ {
+  "w": 6,
+  "h": 6,
+  "chapter": 2,
+  "name": "Change of Color",
+  "hint": "A filter changes the beam color. Red in, green out.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 2,
+    "dir": "E",
+    "color": "R"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 4,
+    "y": 5,
+    "colors": [
+     "G"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 4,
+    "y": 2,
+    "o": "/"
+   }
+  ],
+  "filters": [
+   {
+    "x": 2,
+    "y": 2,
+    "color": "G"
+   }
+  ],
+  "splitters": [],
+  "blockers": [],
+  "par": 1,
+  "solution": [
+   0
+  ]
+ },
+ {
+  "w": 7,
+  "h": 7,
+  "chapter": 2,
+  "name": "Blue Shift",
+  "hint": "The receiver wants blue. The filter is on the way, use it.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 1,
+    "dir": "E",
+    "color": "R"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 1,
+    "y": 5,
+    "colors": [
+     "B"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 5,
+    "y": 1,
+    "o": "/"
+   },
+   {
+    "x": 5,
+    "y": 5,
+    "o": "\\"
+   }
+  ],
+  "filters": [
+   {
+    "x": 3,
+    "y": 1,
+    "color": "B"
+   }
+  ],
+  "splitters": [],
+  "blockers": [],
+  "par": 2,
+  "solution": [
+   0,
+   1
+  ]
+ },
+ {
+  "w": 7,
+  "h": 7,
+  "chapter": 2,
+  "name": "Mixing Yellow",
+  "hint": "Red plus green makes yellow. Two beams must reach the same receiver.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 1,
+    "dir": "E",
+    "color": "R"
+   },
+   {
+    "x": 5,
+    "y": 0,
+    "dir": "S",
+    "color": "G"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 5,
+    "y": 3,
+    "colors": [
+     "R",
+     "G"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 2,
+    "y": 1,
+    "o": "/"
+   },
+   {
+    "x": 2,
+    "y": 3,
+    "o": "/"
+   }
+  ],
+  "filters": [],
+  "splitters": [],
+  "blockers": [],
+  "par": 2,
+  "solution": [
+   0,
+   1
+  ]
+ },
+ {
+  "w": 8,
+  "h": 8,
+  "chapter": 2,
+  "name": "Magenta Mix",
+  "hint": "Red plus blue makes magenta. Bend the red beam down to meet the blue one.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 2,
+    "dir": "E",
+    "color": "R"
+   },
+   {
+    "x": 6,
+    "y": 0,
+    "dir": "S",
+    "color": "B"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 6,
+    "y": 5,
+    "colors": [
+     "R",
+     "B"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 3,
+    "y": 2,
+    "o": "/"
+   },
+   {
+    "x": 3,
+    "y": 5,
+    "o": "/"
+   }
+  ],
+  "filters": [],
+  "splitters": [],
+  "blockers": [],
+  "par": 2,
+  "solution": [
+   0,
+   1
+  ]
+ },
+ {
+  "w": 8,
+  "h": 8,
+  "chapter": 2,
+  "name": "Cyan Crossing",
+  "hint": "Green plus blue makes cyan. One beam turns twice, the other goes straight.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 6,
+    "dir": "E",
+    "color": "G"
+   },
+   {
+    "x": 6,
+    "y": 0,
+    "dir": "S",
+    "color": "B"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 6,
+    "y": 3,
+    "colors": [
+     "G",
+     "B"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 2,
+    "y": 6,
+    "o": "\\"
+   },
+   {
+    "x": 2,
+    "y": 3,
+    "o": "\\"
+   }
+  ],
+  "filters": [],
+  "splitters": [],
+  "blockers": [],
+  "par": 2,
+  "solution": [
+   0,
+   1
+  ]
+ },
+ {
+  "w": 8,
+  "h": 8,
+  "chapter": 2,
+  "name": "White Light",
+  "hint": "All three colors make white. Three beams, one receiver.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 2,
+    "dir": "E",
+    "color": "R"
+   },
+   {
+    "x": 6,
+    "y": 7,
+    "dir": "N",
+    "color": "G"
+   },
+   {
+    "x": 6,
+    "y": 0,
+    "dir": "S",
+    "color": "B"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 6,
+    "y": 4,
+    "colors": [
+     "R",
+     "G",
+     "B"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 2,
+    "y": 2,
+    "o": "/"
+   },
+   {
+    "x": 2,
+    "y": 4,
+    "o": "/"
+   }
+  ],
+  "filters": [],
+  "splitters": [],
+  "blockers": [],
+  "par": 2,
+  "solution": [
+   0,
+   1
+  ]
+ },
+ {
+  "w": 7,
+  "h": 7,
+  "chapter": 3,
+  "name": "Split Decision",
+  "hint": "A splitter divides one beam into two. Feed both receivers from one emitter.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 3,
+    "dir": "E",
+    "color": "R"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 5,
+    "y": 1,
+    "colors": [
+     "R"
+    ]
+   },
+   {
+    "x": 5,
+    "y": 5,
+    "colors": [
+     "R"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 3,
+    "y": 1,
+    "o": "\\"
+   },
+   {
+    "x": 3,
+    "y": 5,
+    "o": "/"
+   }
+  ],
+  "filters": [],
+  "splitters": [
+   {
+    "x": 3,
+    "y": 3
+   }
+  ],
+  "blockers": [],
+  "par": 2,
+  "solution": [
+   0,
+   1
+  ]
+ },
+ {
+  "w": 8,
+  "h": 8,
+  "chapter": 3,
+  "name": "Around the Wall",
+  "hint": "A blocker stops the beam cold. Go around it, not through it.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 1,
+    "dir": "E",
+    "color": "G"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 1,
+    "y": 6,
+    "colors": [
+     "G"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 6,
+    "y": 1,
+    "o": "/"
+   },
+   {
+    "x": 6,
+    "y": 6,
+    "o": "\\"
+   }
+  ],
+  "filters": [],
+  "splitters": [],
+  "blockers": [
+   {
+    "x": 3,
+    "y": 3
+   },
+   {
+    "x": 5,
+    "y": 4
+   }
+  ],
+  "par": 2,
+  "solution": [
+   0,
+   1
+  ]
+ },
+ {
+  "w": 8,
+  "h": 8,
+  "chapter": 3,
+  "name": "Split and Bend",
+  "hint": "Split the beam, then bend each half to its receiver.",
+  "emitters": [
+   {
+    "x": 4,
+    "y": 0,
+    "dir": "S",
+    "color": "B"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 7,
+    "y": 1,
+    "colors": [
+     "B"
+    ]
+   },
+   {
+    "x": 1,
+    "y": 1,
+    "colors": [
+     "B"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 7,
+    "y": 4,
+    "o": "\\"
+   },
+   {
+    "x": 1,
+    "y": 4,
+    "o": "/"
+   }
+  ],
+  "filters": [],
+  "splitters": [
+   {
+    "x": 4,
+    "y": 4
+   }
+  ],
+  "blockers": [
+   {
+    "x": 2,
+    "y": 2
+   },
+   {
+    "x": 6,
+    "y": 6
+   }
+  ],
+  "par": 2,
+  "solution": [
+   0,
+   1
+  ]
+ },
+ {
+  "w": 9,
+  "h": 9,
+  "chapter": 3,
+  "name": "Three Way Split",
+  "hint": "One splitter, three receivers. Chain a second splitter on the north branch.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 4,
+    "dir": "E",
+    "color": "R"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 6,
+    "y": 0,
+    "colors": [
+     "R"
+    ]
+   },
+   {
+    "x": 6,
+    "y": 4,
+    "colors": [
+     "R"
+    ]
+   },
+   {
+    "x": 6,
+    "y": 7,
+    "colors": [
+     "R"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 3,
+    "y": 1,
+    "o": "\\"
+   },
+   {
+    "x": 3,
+    "y": 7,
+    "o": "/"
+   }
+  ],
+  "filters": [],
+  "splitters": [
+   {
+    "x": 3,
+    "y": 4
+   },
+   {
+    "x": 6,
+    "y": 1
+   }
+  ],
+  "blockers": [
+   {
+    "x": 5,
+    "y": 5
+   }
+  ],
+  "par": 2,
+  "solution": [
+   0,
+   1
+  ]
+ },
+ {
+  "w": 9,
+  "h": 9,
+  "chapter": 3,
+  "name": "Wall Maze",
+  "hint": "Blockers fence the beam in. The only open lane is the right one.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 0,
+    "dir": "E",
+    "color": "G"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 2,
+    "y": 7,
+    "colors": [
+     "G"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 7,
+    "y": 0,
+    "o": "/"
+   },
+   {
+    "x": 7,
+    "y": 7,
+    "o": "\\"
+   }
+  ],
+  "filters": [],
+  "splitters": [],
+  "blockers": [
+   {
+    "x": 4,
+    "y": 2
+   },
+   {
+    "x": 4,
+    "y": 4
+   },
+   {
+    "x": 2,
+    "y": 5
+   }
+  ],
+  "par": 2,
+  "solution": [
+   0,
+   1
+  ]
+ },
+ {
+  "w": 9,
+  "h": 9,
+  "chapter": 3,
+  "name": "Split the Rainbow",
+  "hint": "Split a beam, filter one half, and feed two different colors.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 4,
+    "dir": "E",
+    "color": "R"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 7,
+    "y": 1,
+    "colors": [
+     "G"
+    ]
+   },
+   {
+    "x": 7,
+    "y": 7,
+    "colors": [
+     "R"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 4,
+    "y": 1,
+    "o": "\\"
+   },
+   {
+    "x": 4,
+    "y": 7,
+    "o": "/"
+   }
+  ],
+  "filters": [
+   {
+    "x": 6,
+    "y": 1,
+    "color": "G"
+   }
+  ],
+  "splitters": [
+   {
+    "x": 4,
+    "y": 4
+   }
+  ],
+  "blockers": [],
+  "par": 2,
+  "solution": [
+   0,
+   1
+  ]
+ },
+ {
+  "w": 8,
+  "h": 8,
+  "chapter": 4,
+  "name": "Full Spectrum",
+  "hint": "Filter, split, and bend. Two colors from one red beam.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 2,
+    "dir": "E",
+    "color": "R"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 6,
+    "y": 0,
+    "colors": [
+     "R"
+    ]
+   },
+   {
+    "x": 7,
+    "y": 5,
+    "colors": [
+     "B"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 3,
+    "y": 0,
+    "o": "\\"
+   },
+   {
+    "x": 3,
+    "y": 5,
+    "o": "/"
+   }
+  ],
+  "filters": [
+   {
+    "x": 5,
+    "y": 5,
+    "color": "B"
+   }
+  ],
+  "splitters": [
+   {
+    "x": 3,
+    "y": 2
+   }
+  ],
+  "blockers": [],
+  "par": 2,
+  "solution": [
+   0,
+   1
+  ]
+ },
+ {
+  "w": 9,
+  "h": 9,
+  "chapter": 4,
+  "name": "Triple Mix",
+  "hint": "Mix red and green, filter the third beam blue, and light them all.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 1,
+    "dir": "E",
+    "color": "R"
+   },
+   {
+    "x": 6,
+    "y": 0,
+    "dir": "S",
+    "color": "G"
+   },
+   {
+    "x": 0,
+    "y": 7,
+    "dir": "E",
+    "color": "R"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 6,
+    "y": 4,
+    "colors": [
+     "R",
+     "G"
+    ]
+   },
+   {
+    "x": 4,
+    "y": 5,
+    "colors": [
+     "B"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 3,
+    "y": 1,
+    "o": "/"
+   },
+   {
+    "x": 3,
+    "y": 4,
+    "o": "/"
+   },
+   {
+    "x": 4,
+    "y": 7,
+    "o": "\\"
+   }
+  ],
+  "filters": [
+   {
+    "x": 4,
+    "y": 6,
+    "color": "B"
+   }
+  ],
+  "splitters": [],
+  "blockers": [],
+  "par": 3,
+  "solution": [
+   0,
+   1,
+   2
+  ]
+ },
+ {
+  "w": 9,
+  "h": 9,
+  "chapter": 4,
+  "name": "Grand Split",
+  "hint": "One beam, two receivers, a filter, and a wall in the way.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 4,
+    "dir": "E",
+    "color": "G"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 6,
+    "y": 1,
+    "colors": [
+     "B"
+    ]
+   },
+   {
+    "x": 6,
+    "y": 7,
+    "colors": [
+     "G"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 3,
+    "y": 1,
+    "o": "\\"
+   },
+   {
+    "x": 3,
+    "y": 7,
+    "o": "/"
+   }
+  ],
+  "filters": [
+   {
+    "x": 5,
+    "y": 1,
+    "color": "B"
+   }
+  ],
+  "splitters": [
+   {
+    "x": 3,
+    "y": 4
+   }
+  ],
+  "blockers": [
+   {
+    "x": 5,
+    "y": 2
+   },
+   {
+    "x": 5,
+    "y": 6
+   }
+  ],
+  "par": 2,
+  "solution": [
+   0,
+   1
+  ]
+ },
+ {
+  "w": 9,
+  "h": 9,
+  "chapter": 4,
+  "name": "Prism Cross",
+  "hint": "Two emitters cross the board. Each receiver wants a mixed color.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 2,
+    "dir": "E",
+    "color": "R"
+   },
+   {
+    "x": 8,
+    "y": 0,
+    "dir": "S",
+    "color": "B"
+   },
+   {
+    "x": 0,
+    "y": 8,
+    "dir": "E",
+    "color": "G"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 8,
+    "y": 5,
+    "colors": [
+     "R",
+     "B"
+    ]
+   },
+   {
+    "x": 2,
+    "y": 6,
+    "colors": [
+     "G"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 4,
+    "y": 2,
+    "o": "/"
+   },
+   {
+    "x": 4,
+    "y": 5,
+    "o": "/"
+   },
+   {
+    "x": 2,
+    "y": 8,
+    "o": "\\"
+   }
+  ],
+  "filters": [],
+  "splitters": [],
+  "blockers": [],
+  "par": 3,
+  "solution": [
+   0,
+   1,
+   2
+  ]
+ },
+ {
+  "w": 9,
+  "h": 9,
+  "chapter": 4,
+  "name": "The Gauntlet",
+  "hint": "Everything at once: split, filter, mix, and a wall to dodge.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 3,
+    "dir": "E",
+    "color": "R"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 6,
+    "y": 0,
+    "colors": [
+     "G"
+    ]
+   },
+   {
+    "x": 6,
+    "y": 6,
+    "colors": [
+     "R"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 3,
+    "y": 0,
+    "o": "\\"
+   },
+   {
+    "x": 3,
+    "y": 6,
+    "o": "/"
+   }
+  ],
+  "filters": [
+   {
+    "x": 5,
+    "y": 0,
+    "color": "G"
+   }
+  ],
+  "splitters": [
+   {
+    "x": 3,
+    "y": 3
+   }
+  ],
+  "blockers": [
+   {
+    "x": 5,
+    "y": 4
+   }
+  ],
+  "par": 2,
+  "solution": [
+   0,
+   1
+  ]
+ },
+ {
+  "w": 9,
+  "h": 9,
+  "chapter": 4,
+  "name": "Final Prism",
+  "hint": "The last puzzle. Three beams, one white receiver, and a split red beam.",
+  "emitters": [
+   {
+    "x": 0,
+    "y": 1,
+    "dir": "E",
+    "color": "R"
+   },
+   {
+    "x": 0,
+    "y": 7,
+    "dir": "E",
+    "color": "G"
+   },
+   {
+    "x": 7,
+    "y": 0,
+    "dir": "S",
+    "color": "B"
+   }
+  ],
+  "receivers": [
+   {
+    "x": 7,
+    "y": 4,
+    "colors": [
+     "R",
+     "G",
+     "B"
+    ]
+   }
+  ],
+  "mirrors": [
+   {
+    "x": 2,
+    "y": 1,
+    "o": "/"
+   },
+   {
+    "x": 2,
+    "y": 4,
+    "o": "/"
+   },
+   {
+    "x": 5,
+    "y": 7,
+    "o": "\\"
+   },
+   {
+    "x": 5,
+    "y": 5,
+    "o": "/"
+   },
+   {
+    "x": 7,
+    "y": 5,
+    "o": "\\"
+   }
+  ],
+  "filters": [],
+  "splitters": [],
+  "blockers": [
+   {
+    "x": 4,
+    "y": 5
+   },
+   {
+    "x": 6,
+    "y": 1
+   }
+  ],
+  "par": 4,
+  "solution": [
+   0,
+   1,
+   2,
+   4
+  ]
+ }
+];
+
+var CHAPTERS = [
+  { name: "Chapter 1: Mirrors", hint: "Click a mirror to rotate it 90 degrees. Guide the beam into every receiver." },
+  { name: "Chapter 2: Color", hint: "Filters change a beam color. Red plus green makes yellow, red plus blue makes magenta, green plus blue makes cyan, all three make white." },
+  { name: "Chapter 3: Split and Block", hint: "A splitter divides one beam into two beams going left and right. A blocker stops a beam cold." },
+  { name: "Chapter 4: Full Spectrum", hint: "Everything at once: mirrors, filters, splitters, blockers, and mixed colors." }
+];
+
+var COLOR_HEX = { R: "#ff4d6d", G: "#3dff7a", B: "#4da6ff" };
+var COLOR_NAME = { R: "red", G: "green", B: "blue" };
+var DIRS = { E: [1, 0], W: [-1, 0], N: [0, -1], S: [0, 1] };
+var REFLECT = {
+  "/": { E: "N", N: "E", W: "S", S: "W" },
+  "\\": { E: "S", S: "E", W: "N", N: "W" }
+};
+var SPLIT_DIRS = { E: ["N", "S"], W: ["N", "S"], N: ["E", "W"], S: ["E", "W"] };
+
+function mixHex(colors) {
+  var s = colors.slice().sort().join("");
+  if (s === "R") return "#ff4d6d";
+  if (s === "G") return "#3dff7a";
+  if (s === "B") return "#4da6ff";
+  if (s === "GR") return "#ffe14d";
+  if (s === "BR") return "#ff4dff";
+  if (s === "BG") return "#4dffe8";
+  if (s === "BGR") return "#ffffff";
+  return "#888888";
+}
+function mixName(colors) {
+  var s = colors.slice().sort().join("");
+  if (s === "R") return "red";
+  if (s === "G") return "green";
+  if (s === "B") return "blue";
+  if (s === "GR") return "yellow";
+  if (s === "BR") return "magenta";
+  if (s === "BG") return "cyan";
+  if (s === "BGR") return "white";
+  return "none";
+}
+function otherMirror(o) { return o === "/" ? "\\" : "/"; }
+function sameSet(a, b) {
+  if (a.length !== b.length) return false;
+  var sa = a.slice().sort().join(""), sb = b.slice().sort().join("");
+  return sa === sb;
+}
+
+/* ---------- audio: synthesized with WebAudio, starts only after a user gesture ---------- */
+var audioCtx = null;
+var muted = false;
+function ensureAudio() {
+  if (!audioCtx) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    } catch (e) { audioCtx = null; }
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function tone(freq, dur, type, vol, when, slideTo) {
+  if (!audioCtx || muted) return;
+  var t0 = audioCtx.currentTime + (when || 0);
+  var osc = audioCtx.createOscillator();
+  var gain = audioCtx.createGain();
+  osc.type = type || "sine";
+  osc.frequency.setValueAtTime(freq, t0);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.exponentialRampToValueAtTime(vol || 0.12, t0 + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(t0); osc.stop(t0 + dur + 0.05);
+}
+function sfxClick() { tone(660, 0.07, "square", 0.05); }
+function sfxRotate() { tone(420, 0.09, "triangle", 0.12, 0, 720); }
+function sfxReceiver() { tone(880, 0.12, "sine", 0.12); tone(1320, 0.16, "sine", 0.09, 0.07); }
+function sfxWrong() { tone(180, 0.15, "sawtooth", 0.06, 0, 120); }
+function sfxWin() {
+  var notes = [523, 659, 784, 1047, 1319];
+  for (var i = 0; i < notes.length; i++) tone(notes[i], 0.35, "sine", 0.12, i * 0.09);
+}
+
+/* ---------- progress ---------- */
+var PROGRESS_KEY = "prismpath-progress-v1";
+var progress = { stars: {}, unlocked: 1 };
+function loadProgress() {
+  try {
+    var raw = localStorage.getItem(PROGRESS_KEY);
+    if (raw) {
+      var p = JSON.parse(raw);
+      if (p && typeof p === "object") {
+        if (p.stars && typeof p.stars === "object") progress.stars = p.stars;
+        if (typeof p.unlocked === "number") progress.unlocked = Math.max(1, Math.min(24, p.unlocked));
+      }
+    }
+  } catch (e) { /* storage unavailable: play without saving */ }
+}
+function saveProgress() {
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (e) { /* ignore */ }
+}
+loadProgress();
+
+/* ---------- beam tracing ---------- */
+function traceLevel(level, mirrorOrients) {
+  var grid = {};
+  function put(x, y, kind, obj) { grid[x + "," + y] = { kind: kind, obj: obj }; }
+  level.emitters.forEach(function (e) { put(e.x, e.y, "emitter", e); });
+  level.receivers.forEach(function (r) { put(r.x, r.y, "receiver", r); });
+  level.mirrors.forEach(function (m, i) { put(m.x, m.y, "mirror", { x: m.x, y: m.y, o: mirrorOrients[i] }); });
+  level.filters.forEach(function (f) { put(f.x, f.y, "filter", f); });
+  level.splitters.forEach(function (s) { put(s.x, s.y, "splitter", s); });
+  level.blockers.forEach(function (b) { put(b.x, b.y, "blocker", b); });
+  var segments = [];
+  var recv = {};
+  var stack = level.emitters.map(function (e) { return { x: e.x, y: e.y, dir: e.dir, color: e.color }; });
+  var seen = {};
+  while (stack.length) {
+    var beam = stack.pop();
+    var x = beam.x, y = beam.y, d = beam.dir, c = beam.color;
+    var dx = DIRS[d][0], dy = DIRS[d][1];
+    var nx = x + dx, ny = y + dy;
+    var guard = 0;
+    while (nx >= 0 && nx < level.w && ny >= 0 && ny < level.h && guard < 500) {
+      guard++;
+      var key = nx + "," + ny + "," + d + "," + c;
+      if (seen[key]) break;
+      seen[key] = true;
+      var cell = grid[nx + "," + ny];
+      if (!cell) {
+        segments.push({ x: nx, y: ny, dir: d, color: c });
+        nx += dx; ny += dy; continue;
+      }
+      if (cell.kind === "blocker") break;
+      if (cell.kind === "receiver") {
+        var rk = nx + "," + ny;
+        if (!recv[rk]) recv[rk] = [];
+        if (recv[rk].indexOf(c) < 0) recv[rk].push(c);
+        break;
+      }
+      if (cell.kind === "filter") {
+        segments.push({ x: nx, y: ny, dir: d, color: c });
+        c = cell.obj.color; nx += dx; ny += dy; continue;
+      }
+      if (cell.kind === "mirror") {
+        segments.push({ x: nx, y: ny, dir: d, color: c });
+        d = REFLECT[cell.obj.o][d]; dx = DIRS[d][0]; dy = DIRS[d][1];
+        nx += dx; ny += dy; continue;
+      }
+      if (cell.kind === "splitter") {
+        segments.push({ x: nx, y: ny, dir: d, color: c });
+        var outs = SPLIT_DIRS[d];
+        for (var i = 0; i < outs.length; i++) stack.push({ x: nx, y: ny, dir: outs[i], color: c });
+        break;
+      }
+      break; /* emitter cell: beam stops */
+    }
+  }
+  var states = level.receivers.map(function (r) {
+    var got = recv[r.x + "," + r.y] || [];
+    return { receiver: r, got: got, lit: sameSet(got, r.colors), wrong: got.length > 0 && !sameSet(got, r.colors) };
+  });
+  var won = states.length > 0 && states.every(function (s) { return s.lit; });
+  return { segments: segments, states: states, won: won };
+}
+
+/* ---------- game state ---------- */
+var canvas = document.getElementById("game");
+var ctx = canvas.getContext("2d");
+var W = 0, H = 0, DPR = 1;
+var screen = "title"; /* title, select, play */
+var levelIndex = 0;
+var mirrors = [];      /* current orientations */
+var mirrorAnim = [];   /* 0..1 progress of rotation animation, with from/to angles */
+var mirrorAnimFrom = [], mirrorAnimTo = [];
+var rotations = 0;
+var undoStack = [];
+var trace = null;
+var won = false;
+var winStars = 0;
+var winShownAt = 0;
+var particles = [];
+var mouse = { x: -1, y: -1 };
+var buttons = [];      /* clickable rects for the current frame: {x,y,w,h,id} */
+var titleTime = 0;
+var hintFlash = 0;     /* seconds left to show the chapter hint banner */
+var litBefore = {};    /* receiver key -> was lit, to play chime on newly lit */
+var hoverId = null;
+
+function currentLevel() { return LEVELS[levelIndex]; }
+function starsFor(rot, par) {
+  if (rot <= par) return 3;
+  if (rot <= par + 2) return 2;
+  return 1;
+}
+function totalStars() {
+  var t = 0;
+  for (var k in progress.stars) t += progress.stars[k];
+  return t;
+}
+function startLevel(i) {
+  levelIndex = i;
+  var lv = LEVELS[i];
+  mirrors = lv.mirrors.map(function (m) { return m.o; });
+  mirrorAnim = lv.mirrors.map(function () { return 1; });
+  mirrorAnimFrom = lv.mirrors.map(function (m) { return mirrorAngle(m.o); });
+  mirrorAnimTo = lv.mirrors.map(function (m) { return mirrorAngle(m.o); });
+  rotations = 0; undoStack = []; won = false; winStars = 0; particles = [];
+  litBefore = {};
+  screen = "play";
+  var isChapterStart = (i === 0 || i === 6 || i === 12 || i === 18);
+  hintFlash = isChapterStart ? 6 : 0;
+  computeLayout();
+  recompute();
+}
+function recompute() {
+  trace = traceLevel(currentLevel(), mirrors);
+  var changed = false;
+  trace.states.forEach(function (s) {
+    var k = s.receiver.x + "," + s.receiver.y;
+    if (s.lit && !litBefore[k]) { changed = true; spawnSparks(s.receiver); }
+    litBefore[k] = s.lit;
+  });
+  if (changed && !won) sfxReceiver();
+  if (trace.won && !won) {
+    won = true; winStars = starsFor(rotations, currentLevel().par);
+    winShownAt = performance.now();
+    var prev = progress.stars[levelIndex] || 0;
+    if (winStars > prev) progress.stars[levelIndex] = winStars;
+    if (levelIndex + 1 < LEVELS.length && progress.unlocked < levelIndex + 2) progress.unlocked = levelIndex + 2;
+    if (levelIndex + 1 >= LEVELS.length && progress.unlocked < LEVELS.length) progress.unlocked = LEVELS.length;
+    saveProgress();
+    sfxWin();
+    spawnConfetti();
+  }
+}
+function rotateMirror(i) {
+  if (won || screen !== "play") return;
+  undoStack.push({ mirrors: mirrors.slice(), rotations: rotations });
+  if (undoStack.length > 200) undoStack.shift();
+  mirrorAnimFrom[i] = currentMirrorAngle(i);
+  mirrors[i] = otherMirror(mirrors[i]);
+  mirrorAnimTo[i] = mirrorAngle(mirrors[i]);
+  mirrorAnim[i] = 0;
+  rotations++;
+  sfxRotate();
+  recompute();
+  if (trace.won === false && trace.states.some(function (s) { return s.wrong; })) sfxWrong();
+}
+function undo() {
+  if (screen !== "play") return;
+  var prev = undoStack.pop();
+  if (!prev) return;
+  won = false; winStars = 0;
+  for (var i = 0; i < mirrors.length; i++) {
+    if (mirrors[i] !== prev.mirrors[i]) {
+      mirrorAnimFrom[i] = currentMirrorAngle(i);
+      mirrorAnimTo[i] = mirrorAngle(prev.mirrors[i]);
+      mirrorAnim[i] = 0;
+    }
+  }
+  mirrors = prev.mirrors.slice();
+  rotations = prev.rotations;
+  litBefore = {};
+  sfxClick();
+  recompute();
+}
+function resetLevel() {
+  if (screen !== "play") return;
+  undoStack.push({ mirrors: mirrors.slice(), rotations: rotations });
+  var lv = currentLevel();
+  mirrors = lv.mirrors.map(function (m) { return m.o; });
+  for (var i = 0; i < mirrors.length; i++) {
+    mirrorAnimFrom[i] = currentMirrorAngle(i);
+    mirrorAnimTo[i] = mirrorAngle(mirrors[i]);
+    mirrorAnim[i] = 0;
+  }
+  rotations = 0; won = false; litBefore = {};
+  sfxClick();
+  recompute();
+}
+function mirrorAngle(o) { return o === "/" ? -Math.PI / 4 : Math.PI / 4; }
+function currentMirrorAngle(i) {
+  var a = mirrorAnimFrom[i] + (mirrorAnimTo[i] - mirrorAnimFrom[i]) * easeOut(mirrorAnim[i]);
+  return a;
+}
+function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+/* ---------- particles ---------- */
+function spawnSparks(receiver) {
+  var p = cellCenter(receiver.x, receiver.y);
+  for (var i = 0; i < 26; i++) {
+    var a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 140;
+    particles.push({ x: p.x, y: p.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40,
+      life: 0.7 + Math.random() * 0.5, age: 0, size: 2 + Math.random() * 3,
+      color: mixHex(receiver.colors), gravity: 60 });
+  }
+}
+function spawnConfetti() {
+  var colors = ["#ff4d6d", "#3dff7a", "#4da6ff", "#ffe14d", "#ff4dff", "#ffffff"];
+  for (var i = 0; i < 160; i++) {
+    particles.push({ x: W / 2 + (Math.random() - 0.5) * W * 0.7, y: -20 - Math.random() * 120,
+      vx: (Math.random() - 0.5) * 60, vy: 60 + Math.random() * 160,
+      life: 2.5 + Math.random() * 1.5, age: 0, size: 3 + Math.random() * 5,
+      color: colors[i % colors.length], gravity: 40, confetti: true });
+  }
+}
+function updateParticles(dt) {
+  for (var i = particles.length - 1; i >= 0; i--) {
+    var p = particles[i];
+    p.age += dt;
+    if (p.age >= p.life) { particles.splice(i, 1); continue; }
+    p.vy += (p.gravity || 0) * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+  }
+}
+
+/* ---------- layout ---------- */
+var layout = { ox: 0, oy: 0, cell: 40, board: 0, hudH: 0 };
+function cellCenter(cx, cy) {
+  return { x: layout.ox + (cx + 0.5) * layout.cell, y: layout.oy + (cy + 0.5) * layout.cell };
+}
+function computeLayout() {
+  var hudH = Math.max(64, Math.min(96, H * 0.11));
+  var bottomH = Math.max(44, Math.min(64, H * 0.08));
+  var availW = W - 32, availH = H - hudH - bottomH - 24;
+  var lv = screen === "play" ? currentLevel() : { w: 8, h: 8 };
+  var cell = Math.floor(Math.min(availW / lv.w, availH / lv.h));
+  cell = Math.max(24, cell);
+  layout.cell = cell;
+  layout.board = cell * lv.w;
+  layout.ox = Math.round((W - cell * lv.w) / 2);
+  layout.oy = Math.round(hudH + (availH - cell * lv.h) / 2);
+  layout.hudH = hudH;
+  layout.bottomH = bottomH;
+}
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  canvas.style.width = W + "px"; canvas.style.height = H + "px";
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  computeLayout();
+}
+window.addEventListener("resize", resize);
+
+/* ---------- drawing helpers ---------- */
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function drawButton(b, label, sub) {
+  var hover = hoverId === b.id;
+  ctx.save();
+  rr(b.x, b.y, b.w, b.h, 10);
+  ctx.fillStyle = hover ? "#1d2a4a" : "#131c33";
+  ctx.fill();
+  ctx.strokeStyle = hover ? "#4da6ff" : "#2a3a5f";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = "#e8eefc";
+  ctx.font = "600 " + Math.round(b.h * 0.34) + "px system-ui, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(label, b.x + b.w / 2, sub ? b.y + b.h / 2 - 8 : b.y + b.h / 2 + 1);
+  if (sub) {
+    ctx.fillStyle = "#8fa3c8";
+    ctx.font = Math.round(b.h * 0.24) + "px system-ui, sans-serif";
+    ctx.fillText(sub, b.x + b.w / 2, b.y + b.h / 2 + 12);
+  }
+  ctx.restore();
+}
+function drawStar(cx, cy, r, filled, color) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.beginPath();
+  for (var i = 0; i < 10; i++) {
+    var ang = -Math.PI / 2 + i * Math.PI / 5;
+    var rad = i % 2 === 0 ? r : r * 0.45;
+    var px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  if (filled) { ctx.fillStyle = color || "#ffd94d"; ctx.fill(); }
+  else { ctx.fillStyle = "#232f4d"; ctx.fill(); ctx.strokeStyle = "#3a4a6e"; ctx.lineWidth = 1; ctx.stroke(); }
+  ctx.restore();
+}
+function drawBackground(t) {
+  var g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, "#0a0f22"); g.addColorStop(0.5, "#070a14"); g.addColorStop(1, "#0b1024");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.globalAlpha = 0.05;
+  ctx.strokeStyle = "#4da6ff"; ctx.lineWidth = 1;
+  var step = 64;
+  for (var x = step; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (var y = step; y < H; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.restore();
+}
+function drawTitleBeams(t) {
+  var beams = [
+    { y: 0.22, c: "#ff4d6d", sp: 0.05 }, { y: 0.42, c: "#3dff7a", sp: 0.035 },
+    { y: 0.62, c: "#4da6ff", sp: 0.06 }, { y: 0.8, c: "#ffe14d", sp: 0.04 }
+  ];
+  ctx.save();
+  ctx.globalAlpha = 0.5;
+  ctx.lineCap = "round";
+  for (var i = 0; i < beams.length; i++) {
+    var b = beams[i];
+    var y = b.y * H + Math.sin(t * 0.7 + i * 1.7) * 14;
+    var x0 = ((t * 90 * b.sp * 10) % (W + 400)) - 200;
+    ctx.strokeStyle = b.c; ctx.lineWidth = 5;
+    ctx.shadowColor = b.c; ctx.shadowBlur = 22;
+    ctx.beginPath(); ctx.moveTo(x0 - 160, y); ctx.lineTo(x0 + 160, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x0 + 160, y); ctx.lineTo(x0 + 260, y + 60); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ---------- screens ---------- */
+function drawTitle(t) {
+  drawBackground(t);
+  drawTitleBeams(t);
+  var cx = W / 2;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.save();
+  ctx.shadowColor = "#4da6ff"; ctx.shadowBlur = 34;
+  ctx.fillStyle = "#f2f6ff";
+  ctx.font = "800 " + Math.round(Math.min(84, W * 0.09)) + "px system-ui, sans-serif";
+  ctx.fillText("PRISM PATH", cx, H * 0.3);
+  ctx.restore();
+  ctx.fillStyle = "#9fb2d8";
+  ctx.font = Math.round(Math.min(22, W * 0.022)) + "px system-ui, sans-serif";
+  ctx.fillText("Bend the light. Light every receiver.", cx, H * 0.3 + 56);
+  buttons = [];
+  var bw = Math.min(280, W * 0.6), bh = 58;
+  var b = { x: cx - bw / 2, y: H * 0.48, w: bw, h: bh, id: "play" };
+  buttons.push(b); drawButton(b, "PLAY", totalStars() + " / 72 stars");
+  var b2 = { x: cx - bw / 2, y: H * 0.48 + 74, w: bw, h: bh, id: "howto" };
+  buttons.push(b2); drawButton(b2, "HOW TO PLAY");
+  ctx.fillStyle = "#7d8fb5";
+  ctx.font = "15px system-ui, sans-serif";
+  ctx.fillText("Click mirrors to rotate them. U undo, R reset, M sound, Esc menu.", cx, H * 0.48 + 74 + bh + 30);
+  ctx.fillText("24 levels in 4 chapters. No account, no ads, no network.", cx, H * 0.48 + 74 + bh + 54);
+}
+function drawSelect(t) {
+  drawBackground(t);
+  buttons = [];
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#f2f6ff";
+  ctx.font = "700 " + Math.round(Math.min(34, W * 0.04)) + "px system-ui, sans-serif";
+  ctx.fillText("Choose a Level", W / 2, 44);
+  ctx.fillStyle = "#9fb2d8";
+  ctx.font = "16px system-ui, sans-serif";
+  ctx.fillText(totalStars() + " / 72 stars", W / 2, 74);
+  var back = { x: 16, y: 16, w: 92, h: 40, id: "menu" };
+  buttons.push(back); drawButton(back, "Back");
+  var top = 104;
+  var colW = Math.min(150, (W - 120) / 6);
+  var gap = 14;
+  var rowH = Math.max(84, Math.min(118, Math.floor((H - 170) / 4) - 34));
+  var gridW = 6 * colW + 5 * gap;
+  var ox = (W - gridW) / 2;
+  for (var ch = 0; ch < 4; ch++) {
+    var y0 = top + ch * (rowH + 34);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#cdd9f2";
+    ctx.font = "700 17px system-ui, sans-serif";
+    ctx.fillText(CHAPTERS[ch].name, ox, y0 - 12);
+    for (var k = 0; k < 6; k++) {
+      var idx = ch * 6 + k;
+      var lv = LEVELS[idx];
+      var x = ox + k * (colW + gap);
+      var y = y0;
+      var locked = idx >= progress.unlocked;
+      var b = { x: x, y: y, w: colW, h: rowH, id: "level:" + idx, locked: locked };
+      buttons.push(b);
+      ctx.save();
+      rr(x, y, colW, rowH, 12);
+      ctx.fillStyle = locked ? "#0d1322" : (hoverId === b.id ? "#1d2a4a" : "#131c33");
+      ctx.fill();
+      ctx.strokeStyle = locked ? "#1c2740" : "#2a3a5f";
+      ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.textAlign = "center";
+      if (locked) {
+        ctx.fillStyle = "#5a6a8c";
+        ctx.font = "700 26px system-ui, sans-serif";
+        ctx.fillText("LOCK", x + colW / 2, y + rowH / 2 - 8);
+        ctx.font = "12px system-ui, sans-serif";
+        ctx.fillText("finish level " + idx, x + colW / 2, y + rowH / 2 + 18);
+      } else {
+        ctx.fillStyle = "#e8eefc";
+        ctx.font = "700 26px system-ui, sans-serif";
+        ctx.fillText(String(idx + 1), x + colW / 2, y + 30);
+        ctx.fillStyle = "#8fa3c8";
+        ctx.font = "11px system-ui, sans-serif";
+        var nm = lv.name.length > 16 ? lv.name.slice(0, 15) + ".." : lv.name;
+        ctx.fillText(nm, x + colW / 2, y + 56);
+        var st = progress.stars[idx] || 0;
+        for (var s = 0; s < 3; s++) drawStar(x + colW / 2 - 26 + s * 26, y + rowH - 24, 10, s < st);
+      }
+      ctx.restore();
+    }
+  }
+  ctx.fillStyle = "#7d8fb5";
+  ctx.textAlign = "center";
+  ctx.font = "14px system-ui, sans-serif";
+  ctx.fillText("Stars: finish in par moves for 3 stars, par + 2 for 2 stars, more for 1 star.", W / 2, top + 4 * (rowH + 34) + 6);
+}
+
+function drawBoard(t) {
+  var lv = currentLevel();
+  var cell = layout.cell;
+  ctx.save();
+  /* board panel */
+  rr(layout.ox - 10, layout.oy - 10, cell * lv.w + 20, cell * lv.h + 20, 14);
+  ctx.fillStyle = "#0b1122"; ctx.fill();
+  ctx.strokeStyle = "#22304f"; ctx.lineWidth = 1.5; ctx.stroke();
+  /* grid lines */
+  ctx.strokeStyle = "rgba(90,120,180,0.16)"; ctx.lineWidth = 1;
+  for (var gx = 0; gx <= lv.w; gx++) {
+    ctx.beginPath(); ctx.moveTo(layout.ox + gx * cell, layout.oy); ctx.lineTo(layout.ox + gx * cell, layout.oy + lv.h * cell); ctx.stroke();
+  }
+  for (var gy = 0; gy <= lv.h; gy++) {
+    ctx.beginPath(); ctx.moveTo(layout.ox, layout.oy + gy * cell); ctx.lineTo(layout.ox + lv.w * cell, layout.oy + gy * cell); ctx.stroke();
+  }
+  /* beams under pieces */
+  drawBeams(t);
+  /* pieces */
+  lv.blockers.forEach(function (b) { drawBlocker(b); });
+  lv.filters.forEach(function (f) { drawFilter(f); });
+  lv.splitters.forEach(function (s) { drawSplitter(s); });
+  lv.emitters.forEach(function (e) { drawEmitter(e); });
+  lv.receivers.forEach(function (r, i) { drawReceiver(r, trace.states[i]); });
+  lv.mirrors.forEach(function (m, i) { drawMirror(m, i); });
+  ctx.restore();
+}
+function drawBeams(t) {
+  if (!trace) return;
+  var cell = layout.cell;
+  ctx.save();
+  ctx.lineCap = "round";
+  var dash = (t * 40) % 24;
+  trace.segments.forEach(function (seg) {
+    var c = cellCenter(seg.x, seg.y);
+    var dx = DIRS[seg.dir][0], dy = DIRS[seg.dir][1];
+    var col = COLOR_HEX[seg.color];
+    ctx.strokeStyle = col;
+    ctx.shadowColor = col; ctx.shadowBlur = 14;
+    ctx.lineWidth = Math.max(4, cell * 0.09);
+    ctx.beginPath();
+    ctx.moveTo(c.x - dx * cell * 0.52, c.y - dy * cell * 0.52);
+    ctx.lineTo(c.x + dx * cell * 0.52, c.y + dy * cell * 0.52);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = Math.max(1.5, cell * 0.03);
+    ctx.setLineDash([7, 9]);
+    ctx.lineDashOffset = -dash;
+    ctx.beginPath();
+    ctx.moveTo(c.x - dx * cell * 0.5, c.y - dy * cell * 0.5);
+    ctx.lineTo(c.x + dx * cell * 0.5, c.y + dy * cell * 0.5);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  });
+  ctx.restore();
+}
+function drawEmitter(e) {
+  var c = cellCenter(e.x, e.y);
+  var col = COLOR_HEX[e.color];
+  var r = layout.cell * 0.3;
+  ctx.save();
+  ctx.shadowColor = col; ctx.shadowBlur = 16;
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#0a0f22";
+  var dx = DIRS[e.dir][0], dy = DIRS[e.dir][1];
+  ctx.beginPath();
+  ctx.moveTo(c.x + dx * r * 0.7, c.y + dy * r * 0.7);
+  ctx.lineTo(c.x - dy * r * 0.45 - dx * r * 0.25, c.y + dx * r * 0.45 - dy * r * 0.25);
+  ctx.lineTo(c.x + dy * r * 0.45 - dx * r * 0.25, c.y - dx * r * 0.45 - dy * r * 0.25);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function drawReceiver(r, state) {
+  var c = cellCenter(r.x, r.y);
+  var col = mixHex(r.colors);
+  var cell = layout.cell;
+  var s = cell * 0.34;
+  ctx.save();
+  ctx.translate(c.x, c.y);
+  ctx.rotate(Math.PI / 4);
+  if (state && state.lit) {
+    ctx.shadowColor = col; ctx.shadowBlur = 22;
+    ctx.fillStyle = col;
+    var pulse = 1 + Math.sin(performance.now() / 240) * 0.06;
+    ctx.save(); ctx.scale(pulse, pulse); ctx.fillRect(-s / 2, -s / 2, s, s); ctx.restore();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 2;
+    ctx.strokeRect(-s / 2, -s / 2, s, s);
+  } else if (state && state.wrong) {
+    ctx.strokeStyle = "#ff4d6d"; ctx.lineWidth = 3;
+    ctx.strokeRect(-s / 2, -s / 2, s, s);
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.3, -s * 0.3); ctx.lineTo(s * 0.3, s * 0.3);
+    ctx.moveTo(s * 0.3, -s * 0.3); ctx.lineTo(-s * 0.3, s * 0.3);
+    ctx.stroke();
+  } else {
+    ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+    ctx.strokeRect(-s / 2, -s / 2, s, s);
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = col;
+    ctx.fillRect(-s / 4, -s / 4, s / 2, s / 2);
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  /* color pips: what this receiver wants */
+  var pipR = Math.max(3, cell * 0.07);
+  var total = r.colors.length;
+  r.colors.forEach(function (cc, i) {
+    var px = c.x + (i - (total - 1) / 2) * pipR * 2.6;
+    var py = c.y + cell * 0.42;
+    ctx.save();
+    ctx.fillStyle = COLOR_HEX[cc];
+    ctx.shadowColor = COLOR_HEX[cc]; ctx.shadowBlur = 6;
+    ctx.beginPath(); ctx.arc(px, py, pipR, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+}
+function drawMirror(m, i) {
+  var c = cellCenter(m.x, m.y);
+  var cell = layout.cell;
+  var len = cell * 0.72;
+  var ang = currentMirrorAngle(i);
+  ctx.save();
+  ctx.translate(c.x, c.y);
+  ctx.rotate(ang);
+  ctx.strokeStyle = "#dfe8ff";
+  ctx.shadowColor = "#bcd0ff"; ctx.shadowBlur = 10;
+  ctx.lineWidth = Math.max(4, cell * 0.08);
+  ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(-len / 2, 0); ctx.lineTo(len / 2, 0); ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "rgba(120,160,255,0.5)"; ctx.lineWidth = Math.max(2, cell * 0.03);
+  ctx.beginPath(); ctx.moveTo(-len / 2, 4); ctx.lineTo(len / 2, 4); ctx.stroke();
+  ctx.restore();
+  if (hoverId === "mirror:" + i) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(77,166,255,0.8)"; ctx.lineWidth = 2;
+    rr(c.x - cell / 2 + 3, c.y - cell / 2 + 3, cell - 6, cell - 6, 8);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+function drawFilter(f) {
+  var c = cellCenter(f.x, f.y);
+  var col = COLOR_HEX[f.color];
+  var s = layout.cell * 0.52;
+  ctx.save();
+  ctx.translate(c.x, c.y);
+  ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = "rgba(10,15,34,0.9)";
+  ctx.fillRect(-s / 2, -s / 2, s, s);
+  ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+  ctx.shadowColor = col; ctx.shadowBlur = 10;
+  ctx.strokeRect(-s / 2, -s / 2, s, s);
+  ctx.restore();
+  ctx.save();
+  ctx.fillStyle = col;
+  ctx.font = "700 " + Math.round(layout.cell * 0.26) + "px system-ui, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(f.color, c.x, c.y + 1);
+  ctx.restore();
+}
+function drawSplitter(s) {
+  var c = cellCenter(s.x, s.y);
+  var r = layout.cell * 0.2;
+  ctx.save();
+  ctx.fillStyle = "#1a2440";
+  ctx.strokeStyle = "#8fa3c8"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#cdd9f2";
+  [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(function (d) {
+    ctx.beginPath(); ctx.arc(c.x + d[0] * r * 0.55, c.y + d[1] * r * 0.55, Math.max(2, r * 0.18), 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.restore();
+}
+function drawBlocker(b) {
+  var c = cellCenter(b.x, b.y);
+  var s = layout.cell * 0.86;
+  ctx.save();
+  rr(c.x - s / 2, c.y - s / 2, s, s, 6);
+  ctx.fillStyle = "#2b3247"; ctx.fill();
+  ctx.strokeStyle = "#4a5570"; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.strokeStyle = "rgba(140,155,190,0.5)"; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(c.x - s * 0.28, c.y - s * 0.28); ctx.lineTo(c.x + s * 0.28, c.y + s * 0.28);
+  ctx.moveTo(c.x + s * 0.28, c.y - s * 0.28); ctx.lineTo(c.x - s * 0.28, c.y + s * 0.28);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- HUD, win overlay, particles ---------- */
+var showHowto = false;
+function drawHowTo() {
+  var w = Math.min(620, W - 48), h = Math.min(430, H - 80);
+  var x = (W - w) / 2, y = (H - h) / 2;
+  ctx.save();
+  ctx.fillStyle = "rgba(4,6,14,0.72)"; ctx.fillRect(0, 0, W, H);
+  rr(x, y, w, h, 16);
+  ctx.fillStyle = "#0e1528"; ctx.fill();
+  ctx.strokeStyle = "#2a3a5f"; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#f2f6ff";
+  ctx.font = "700 24px system-ui, sans-serif";
+  ctx.fillText("How to Play", x + 28, y + 44);
+  ctx.fillStyle = "#cdd9f2";
+  ctx.font = "16px system-ui, sans-serif";
+  var lines = [
+    "Goal: light every receiver with the color it asks for.",
+    "Click a mirror to rotate it 90 degrees.",
+    "Emitters shoot a beam in one direction.",
+    "Mirrors bounce the beam. Filters change its color.",
+    "Splitters divide one beam into two. Blockers stop it.",
+    "Two beams can mix at a receiver: red + green = yellow,",
+    "red + blue = magenta, green + blue = cyan, all three = white.",
+    "Finish in par moves for 3 stars. U undo, R reset, M sound, Esc menu."
+  ];
+  lines.forEach(function (ln, i) { ctx.fillText(ln, x + 28, y + 82 + i * 30); });
+  ctx.restore();
+  var b = { x: x + w / 2 - 90, y: y + h - 62, w: 180, h: 44, id: "howclose" };
+  buttons.push(b); drawButton(b, "Got it");
+}
+function drawHud(t) {
+  var lv = currentLevel();
+  buttons = [];
+  var pad = 16;
+  var y = Math.round((layout.hudH - 44) / 2) + 4;
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#f2f6ff";
+  ctx.font = "700 20px system-ui, sans-serif";
+  ctx.fillText("Level " + (levelIndex + 1) + ": " + lv.name, pad, y + 12);
+  ctx.fillStyle = "#9fb2d8";
+  ctx.font = "14px system-ui, sans-serif";
+  ctx.fillText("Moves: " + rotations + "  (par " + lv.par + ")   " + CHAPTERS[lv.chapter - 1].name, pad, y + 34);
+  var bw = 84, bh = 40, gap = 10;
+  var total = bw * 4 + gap * 3;
+  var x0 = W - pad - total;
+  var labels = [["Undo", "undo"], ["Reset", "reset"], ["Sound " + (muted ? "Off" : "On"), "mute"], ["Menu", "menu"]];
+  labels.forEach(function (lb, i) {
+    var b = { x: x0 + i * (bw + gap), y: y, w: bw, h: bh, id: lb[1] };
+    buttons.push(b); drawButton(b, lb[0]);
+  });
+  /* hint line at the bottom */
+  var hint = hintFlash > 0 ? CHAPTERS[lv.chapter - 1].hint : lv.hint;
+  ctx.textAlign = "center";
+  ctx.fillStyle = hintFlash > 0 ? "#ffe14d" : "#8fa3c8";
+  ctx.font = "15px system-ui, sans-serif";
+  ctx.fillText(hint, W / 2, H - layout.bottomH / 2 + 4);
+  /* chapter banner */
+  if (hintFlash > 0) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, hintFlash);
+    ctx.fillStyle = "#ffe14d";
+    ctx.font = "700 22px system-ui, sans-serif";
+    ctx.fillText(CHAPTERS[lv.chapter - 1].name, W / 2, layout.hudH + 24);
+    ctx.restore();
+  }
+}
+function drawWin(t) {
+  ctx.save();
+  ctx.fillStyle = "rgba(4,6,14,0.66)";
+  ctx.fillRect(0, 0, W, H);
+  var w = Math.min(460, W - 48), h = 320;
+  var x = (W - w) / 2, y = (H - h) / 2;
+  rr(x, y, w, h, 18);
+  ctx.fillStyle = "#0e1528"; ctx.fill();
+  ctx.strokeStyle = "#ffd94d"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#f2f6ff";
+  ctx.font = "800 34px system-ui, sans-serif";
+  ctx.fillText(levelIndex + 1 >= LEVELS.length ? "You finished Prism Path!" : "Level Complete!", W / 2, y + 52);
+  for (var s = 0; s < 3; s++) drawStar(W / 2 - 52 + s * 52, y + 112, 22, s < winStars);
+  ctx.fillStyle = "#9fb2d8";
+  ctx.font = "16px system-ui, sans-serif";
+  ctx.fillText("Moves: " + rotations + "  (par " + currentLevel().par + ")", W / 2, y + 158);
+  var bw = 130, bh = 46, gap = 12;
+  var x0 = W / 2 - (bw * 3 + gap * 2) / 2;
+  var next = { x: x0, y: y + h - 78, w: bw, h: bh, id: "next" };
+  var replay = { x: x0 + bw + gap, y: y + h - 78, w: bw, h: bh, id: "replay" };
+  var menu = { x: x0 + (bw + gap) * 2, y: y + h - 78, w: bw, h: bh, id: "menu" };
+  if (levelIndex + 1 >= LEVELS.length) { next.label = "Levels"; }
+  buttons.push(next); drawButton(next, levelIndex + 1 >= LEVELS.length ? "Levels" : "Next");
+  buttons.push(replay); drawButton(replay, "Replay");
+  buttons.push(menu); drawButton(menu, "Menu");
+  ctx.restore();
+}
+function drawParticles() {
+  ctx.save();
+  particles.forEach(function (p) {
+    var a = 1 - p.age / p.life;
+    ctx.globalAlpha = a;
+    ctx.fillStyle = p.color;
+    if (p.confetti) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.age * 3);
+      ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+      ctx.restore();
+    } else {
+      ctx.shadowColor = p.color; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * a + 0.5, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+  ctx.restore();
+}
+
+/* ---------- main loop ---------- */
+var lastTime = performance.now();
+function frame(now) {
+  var dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  titleTime += dt;
+  if (hintFlash > 0) hintFlash -= dt;
+  for (var i = 0; i < mirrorAnim.length; i++) {
+    if (mirrorAnim[i] < 1) mirrorAnim[i] = Math.min(1, mirrorAnim[i] + dt * 4);
+  }
+  updateParticles(dt);
+  ctx.clearRect(0, 0, W, H);
+  if (screen === "title") {
+    drawTitle(titleTime);
+    if (showHowto) drawHowTo();
+  } else if (screen === "select") {
+    drawSelect(titleTime);
+  } else {
+    drawBackground(titleTime);
+    drawHud(titleTime);
+    drawBoard(titleTime);
+    drawParticles();
+    if (won) drawWin(titleTime);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- input ---------- */
+function hitButton(x, y) {
+  for (var i = buttons.length - 1; i >= 0; i--) {
+    var b = buttons[i];
+    if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return b;
+  }
+  return null;
+}
+function cellAt(x, y) {
+  var lv = currentLevel();
+  var cx = Math.floor((x - layout.ox) / layout.cell);
+  var cy = Math.floor((y - layout.oy) / layout.cell);
+  if (cx < 0 || cx >= lv.w || cy < 0 || cy >= lv.h) return null;
+  return { x: cx, y: cy };
+}
+function handleClick(x, y) {
+  ensureAudio();
+  var b = hitButton(x, y);
+  if (b) {
+    if (b.locked) { sfxWrong(); return; }
+    sfxClick();
+    var id = b.id;
+    if (id === "play") { screen = "select"; computeLayout(); return; }
+    if (id === "howto") { showHowto = true; return; }
+    if (id === "howclose") { showHowto = false; return; }
+    if (id === "menu") { screen = screen === "select" ? "title" : "select"; showHowto = false; computeLayout(); return; }
+    if (id === "undo") { undo(); return; }
+    if (id === "reset") { resetLevel(); return; }
+    if (id === "mute") { muted = !muted; if (!muted) sfxClick(); return; }
+    if (id === "next") {
+      if (levelIndex + 1 < LEVELS.length) startLevel(levelIndex + 1);
+      else { screen = "select"; computeLayout(); }
+      return;
+    }
+    if (id === "replay") { startLevel(levelIndex); return; }
+    if (id.indexOf("level:") === 0) { startLevel(parseInt(id.slice(6), 10)); return; }
+    return;
+  }
+  if (screen === "play" && !won) {
+    var cell = cellAt(x, y);
+    if (!cell) return;
+    var lv = currentLevel();
+    for (var i = 0; i < lv.mirrors.length; i++) {
+      if (lv.mirrors[i].x === cell.x && lv.mirrors[i].y === cell.y) { rotateMirror(i); return; }
+    }
+  }
+}
+canvas.addEventListener("pointerdown", function (ev) {
+  var r = canvas.getBoundingClientRect();
+  handleClick(ev.clientX - r.left, ev.clientY - r.top);
+});
+canvas.addEventListener("pointermove", function (ev) {
+  var r = canvas.getBoundingClientRect();
+  mouse.x = ev.clientX - r.left; mouse.y = ev.clientY - r.top;
+  var b = hitButton(mouse.x, mouse.y);
+  var hid = b ? b.id : null;
+  if (screen === "play" && !b && !won) {
+    var cell = cellAt(mouse.x, mouse.y);
+    if (cell) {
+      var lv = currentLevel();
+      for (var i = 0; i < lv.mirrors.length; i++) {
+        if (lv.mirrors[i].x === cell.x && lv.mirrors[i].y === cell.y) { hid = "mirror:" + i; break; }
+      }
+    }
+  }
+  hoverId = hid;
+});
+window.addEventListener("keydown", function (ev) {
+  ensureAudio();
+  if (ev.key === "m" || ev.key === "M") { muted = !muted; return; }
+  if (screen === "title") {
+    if (ev.key === "Enter" || ev.key === " ") { screen = "select"; computeLayout(); }
+    if (ev.key === "Escape") showHowto = false;
+    return;
+  }
+  if (screen === "select") {
+    if (ev.key === "Escape") { screen = "title"; computeLayout(); }
+    return;
+  }
+  if (ev.key === "Escape") { screen = "select"; computeLayout(); return; }
+  if (ev.key === "u" || ev.key === "U") undo();
+  if (ev.key === "r" || ev.key === "R") resetLevel();
+});
+
+/* ---------- start ---------- */
+resize();
+startLevel(0);
+screen = "title";
+computeLayout();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

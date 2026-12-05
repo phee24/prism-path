@@ -1,0 +1,12 @@
+{
+  "$schema": "https://opengame.io/schema/opengame.json",
+  "title": "Prism Path",
+  "tagline": "auto",
+  "description": "Guide colored laser beams through mirrors, filters and splitters to light every receiver. Rotate mirrors, mix colors and solve 24 handcrafted puzzles across 4 chapters.",
+  "genre": "puzzle-casual",
+  "kind": "game",
+  "controls": "auto",
+  "players": {
+    "mode": "single"
+  }
+}
